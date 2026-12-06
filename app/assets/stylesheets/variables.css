@@ -8,6 +8,8 @@
   --color-sfx-red: #e0452d;
   --color-orange: #f2994a;
   --color-active-element: #a5d8ff;
+  --color-green: #7ed69a;
+  --color-alert-red: #c0392b;
 
   /* Semantic roles, swapped for dark mode below. The comic page canvas
      itself is never themed — see .page-canvas — matching the doc: "the
