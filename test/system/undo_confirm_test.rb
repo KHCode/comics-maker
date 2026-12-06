@@ -22,7 +22,7 @@ class UndoConfirmTest < ApplicationSystemTestCase
     project
   end
 
-  test "leaving via the logo with no undo history navigates straight to Projects, no confirmation" do
+  test "leaving via the logo with no undo history navigates straight to the home page, no confirmation" do
     user = User.create!(name: "Editor", email: "undoconfirm1@kapow.test", password: "password123")
     project = create_blank_project(user)
 
@@ -30,7 +30,7 @@ class UndoConfirmTest < ApplicationSystemTestCase
     visit project_path(project)
 
     click_link "Kapow!"
-    assert_text "My Comics"
+    assert_text "Open Comic"
   end
 
   test "leaving via the logo with undo history prompts for confirmation, and dismissing keeps you on the editor" do
@@ -49,7 +49,7 @@ class UndoConfirmTest < ApplicationSystemTestCase
     assert_selector "polygon.panel-outline" # still on the editor, panel still there
   end
 
-  test "leaving via the logo with undo history and accepting the confirmation navigates to Projects" do
+  test "leaving via the logo with undo history and accepting the confirmation navigates to the home page" do
     user = User.create!(name: "Editor", email: "undoconfirm3@kapow.test", password: "password123")
     project = create_blank_project(user)
 
@@ -62,6 +62,6 @@ class UndoConfirmTest < ApplicationSystemTestCase
       click_link "Kapow!"
     end
 
-    assert_text "My Comics"
+    assert_text "Open Comic"
   end
 end

@@ -87,12 +87,24 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "each format card posts format as a body param, not a URL/route extension" do
-    get projects_path
+    get new_project_path
     assert_response :success
 
     ProjectsHelper::FORMAT_PREVIEWS.each_key do |format|
       assert_select "form[action=?] input[name=format][value=?]", projects_path, format
     end
+  end
+
+  test "new shows a format card for each format" do
+    get new_project_path
+    assert_response :success
+    assert_select "button.format-card", count: ProjectsHelper::FORMAT_PREVIEWS.size
+    assert_select "a[href=?]", projects_path, text: "Open an existing comic"
+  end
+
+  test "index links across to the new comic page" do
+    get projects_path
+    assert_select "a[href=?]", new_project_path, text: "Start a new comic"
   end
 
   test "create builds a project and a blank first page for each format, then redirects to the editor" do
@@ -121,7 +133,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference "Project.count" do
       post projects_path, params: { format: "supersized" }
     end
-    assert_redirected_to projects_path
+    assert_redirected_to new_project_path
   end
 
   test "show renders the editor shell for the current user's project" do

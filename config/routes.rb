@@ -11,7 +11,7 @@ Rails.application.routes.draw do
 
   resource :session, only: %i[ new create destroy ]
   resources :users, only: %i[ new create ]
-  resources :projects, only: %i[ index show update create destroy ] do
+  resources :projects, only: %i[ index new show update create destroy ] do
     resources :pages, only: %i[ create update destroy ] do
       member do
         patch :grow
@@ -26,6 +26,7 @@ Rails.application.routes.draw do
   # creation from the Save dialog).
   resources :folders, only: %i[ create ]
 
-  # Defines the root path route ("/")
-  root "projects#index"
+  # Defines the root path route ("/") — the New Comic / Open Comic chooser,
+  # which links out to projects#new and projects#index respectively.
+  root "home#show"
 end

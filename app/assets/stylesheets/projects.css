@@ -131,3 +131,36 @@
   display: flex;
   gap: 0.75rem;
 }
+
+/* Page title with a link across to the sibling page (New Comic <->
+   Open Comic) sitting on the same line. */
+.page-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.page-switch-link {
+  color: LinkText;
+  text-decoration: none;
+}
+
+/* === Home: New Comic / Open Comic chooser === */
+
+/* Fill the viewport below the signed-in bar so the two buttons sit in the
+   middle of the screen, not just the middle of their own row. */
+.home-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  min-height: 70vh;
+}
+
+.home-choice {
+  font-size: 1.75rem;
+  padding: 1.5rem 3rem;
+  min-width: 16rem;
+  text-align: center;
+}

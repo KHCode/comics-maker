@@ -1,0 +1,10 @@
+<div class="signed-in-bar">
+  <%= render "shared/logo" %>
+  <div class="signed-in-bar-right">
+    <span>Signed in as <%= Current.user.name %></span>
+    <%= button_to "Sign out", session_path, method: :delete, form: { class: "inline-form" } %>
+  </div>
+</div>
+
+<%= tag.div flash[:alert], class: "flash flash--alert" if flash[:alert] %>
+<%= tag.div flash[:notice], class: "flash flash--notice" if flash[:notice] %>
