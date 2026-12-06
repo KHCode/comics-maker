@@ -9,7 +9,8 @@
     ProjectsController#index and project_tabs_controller.js) — every
     folder and everything filed into it is viewable without leaving this
     page. With no folders yet there's nothing to switch between, so skip
-    the tab bar entirely rather than showing a single redundant tab. %>
+    the tabs rather than showing a single redundant one — just the
+    "+ New folder" link, where the tabs would be. %>
 <% if @folders.any? %>
   <div data-controller="project-tabs">
     <nav class="project-tabs">
@@ -17,6 +18,7 @@
       <% @folders.each do |folder| %>
         <button type="button" class="project-tab" data-project-tabs-target="tab" data-tab="folder-<%= folder.id %>" data-action="click->project-tabs#select"><%= folder.name %></button>
       <% end %>
+      <%= render "projects/new_folder_form" %>
     </nav>
 
     <div data-project-tabs-target="panel" data-tab="unfiled">
@@ -30,5 +32,8 @@
     <% end %>
   </div>
 <% else %>
+  <nav class="project-tabs">
+    <%= render "projects/new_folder_form" %>
+  </nav>
   <%= render "projects/project_list", projects: @projects, empty_message: "No comics yet." %>
 <% end %>

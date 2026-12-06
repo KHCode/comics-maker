@@ -49,14 +49,43 @@ class ProjectTabsTest < ApplicationSystemTestCase
     assert_text "Nothing in this folder yet."
   end
 
-  test "with no folders at all, no tab bar appears" do
+  test "with no folders at all, no folder tabs appear, only the New folder link" do
     user = User.create!(name: "Browser", email: "tabs3@kapow.test", password: "password123")
     user.projects.create!(name: "Solo Comic", format: :comic)
 
     sign_in(user)
     visit projects_path
 
-    assert_no_selector ".project-tabs"
+    assert_no_selector ".project-tab"
+    assert_button "+ New folder"
     assert_selector "input[value='Solo Comic']"
+  end
+
+  test "New folder opens an inline name field to its left, Cancel closes it, and Save adds the folder as the rightmost tab" do
+    user = User.create!(name: "Browser", email: "tabs4@kapow.test", password: "password123")
+    user.folders.create!(name: "Sketchbook")
+
+    sign_in(user)
+    visit projects_path
+
+    assert_no_field "New folder name"
+    click_button "+ New folder"
+    field = find_field("New folder name")
+    link = find_button("+ New folder") # stays visible while the field is open
+    assert field.rect.x < link.rect.x
+
+    fill_in "New folder name", with: "Throwaway"
+    click_button "Cancel"
+    assert_no_field "New folder name"
+
+    # "Art" sorts before "Sketchbook" by name, so this proves tabs are in
+    # creation order, not alphabetical.
+    click_button "+ New folder"
+    fill_in "New folder name", with: "Art"
+    click_button "Save"
+
+    assert_current_path projects_path
+    assert_text "Art created."
+    assert_equal [ "My Comics", "Sketchbook", "Art" ], all("button.project-tab").map(&:text)
   end
 end

@@ -164,15 +164,32 @@
   display: none;
 }
 
-/* Rename / Save / Cancel read as plain text links rather than buttons. */
-.inline-rename-form .rename-link {
-  font-weight: inherit;
+.inline-rename-form .link-button {
   font-size: smaller;
-  color: var(--color-link);
-  background: none;
-  border: none;
-  padding: 0;
-  text-decoration: none;
+}
+
+/* "+ New folder" at the end of the folder tabs, and the inline name field
+   it opens. */
+.new-folder-form {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: 0.5rem;
+}
+
+.new-folder-fields {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.new-folder-fields[hidden] {
+  display: none;
+}
+
+.new-folder-fields input[type="text"] {
+  font: inherit;
+  padding: 0.3rem 0.6rem;
 }
 
 .project-actions {

@@ -7,7 +7,9 @@ class ProjectsController < ApplicationController
     # alongside it (see projects/index.html.erb's project-tabs), all
     # rendered here so switching between them never leaves this page.
     @projects = Current.user.projects.where(folder_id: nil).includes(:pages).order(updated_at: :desc)
-    @folders = Current.user.folders.includes(projects: :pages).order(:name)
+    # Oldest first, so a newly created folder (see projects/_new_folder_form)
+    # lands as the rightmost tab, right next to the "+ New folder" link.
+    @folders = Current.user.folders.includes(projects: :pages).order(:created_at, :id)
   end
 
   # "New Comic" — the format picker, which posts to #create.

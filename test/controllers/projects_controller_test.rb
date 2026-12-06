@@ -57,12 +57,19 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_select "div[data-tab=?]", "folder-#{folders(:two).id}", count: 0
   end
 
-  test "index shows no tab bar at all when the user has no folders" do
+  test "index shows no folder tabs, only the New folder link, when the user has no folders" do
     @user.folders.destroy_all
 
     get projects_path
 
-    assert_select ".project-tabs", count: 0
+    assert_select ".project-tab", count: 0
+    assert_select ".project-tabs form[action=?] button", folders_path, text: "+ New folder"
+  end
+
+  test "index puts the New folder link after the last folder tab" do
+    get projects_path
+
+    assert_select ".project-tabs > .project-tab:last-of-type + form.new-folder-form"
   end
 
   test "index orders projects by most recently updated first" do

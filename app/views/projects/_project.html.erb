@@ -20,10 +20,10 @@
       <%= form.text_field :name, required: true, readonly: true, id: "project_name_#{project.id}",
             data: { inline_rename_target: "input", action: "keydown->inline-rename#keydown" } %>
       <%= hidden_field_tag :return_to, request.fullpath, id: "return_to_#{project.id}" %>
-      <button type="button" class="rename-link" data-inline-rename-target="renameButton" data-action="click->inline-rename#edit">Rename</button>
+      <button type="button" class="link-button" data-inline-rename-target="renameButton" data-action="click->inline-rename#edit">Rename</button>
       <span class="inline-rename-edit-buttons" hidden data-inline-rename-target="editButtons">
-        <button type="submit" class="rename-link">Save</button>
-        <button type="button" class="rename-link" data-action="click->inline-rename#cancel">Cancel</button>
+        <button type="submit" class="link-button">Save</button>
+        <button type="button" class="link-button" data-action="click->inline-rename#cancel">Cancel</button>
       </span>
     <% end %>
     (<%= project.format.humanize %>)
