@@ -139,8 +139,33 @@
   min-width: 2ch;
 }
 
-/* Rename reads as a plain text link rather than a button. */
-.inline-rename-form input[type="submit"] {
+/* Locked (read-only) it reads as plain text; once Rename unlocks it, the
+   field gets room around the text so its focus outline doesn't hug the
+   letters. Negative top/bottom/left margins cancel that padding, so the
+   text itself stays put (still aligned with the lines below) and the row
+   doesn't grow; only the right side pushes Save/Cancel over. */
+.inline-rename-form input[type="text"]:read-only {
+  cursor: default;
+}
+
+.inline-rename-form--editing input[type="text"] {
+  padding: 0.25rem 0.5rem;
+  margin: -0.25rem 0 -0.25rem -0.5rem;
+  border-radius: 6px;
+  background: var(--color-surface);
+}
+
+.inline-rename-edit-buttons {
+  display: inline-flex;
+  gap: 0.6rem;
+}
+
+.inline-rename-edit-buttons[hidden] {
+  display: none;
+}
+
+/* Rename / Save / Cancel read as plain text links rather than buttons. */
+.inline-rename-form .rename-link {
   font-weight: inherit;
   font-size: smaller;
   color: LinkText;

@@ -26,9 +26,9 @@ input[type="submit"],
    so no variant needs its own hover color. A background-image, not a
    filter, so the text color is left alone. Color swatches are excluded —
    tinting them would misrepresent the color they pick — as is the
-   link-styled inline Rename submit. */
-button:hover:not(:disabled, .ink-color, .floating-bar-swatch),
-input[type="submit"]:hover:not(:disabled, .inline-rename-form *),
+   link-styled inline Rename/Save/Cancel buttons. */
+button:hover:not(:disabled, .ink-color, .floating-bar-swatch, .rename-link),
+input[type="submit"]:hover:not(:disabled),
 .btn:hover {
   background-image: linear-gradient(var(--hover-tint), var(--hover-tint));
 }

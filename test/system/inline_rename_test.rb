@@ -20,8 +20,9 @@ class InlineRenameTest < ApplicationSystemTestCase
     sign_in(user)
     visit projects_path
 
-    fill_in "Rename Old Name", with: "New Name"
     click_button "Rename"
+    fill_in "Rename Old Name", with: "New Name"
+    click_button "Save"
 
     assert_current_path projects_path
     assert_selector "input[value='New Name']"
@@ -37,8 +38,9 @@ class InlineRenameTest < ApplicationSystemTestCase
     visit projects_path
     click_button "Sketchbook" # switch to that folder's tab (see project_tabs_controller.js)
 
-    fill_in "Rename Old Name", with: "New Name"
     click_button "Rename"
+    fill_in "Rename Old Name", with: "New Name"
+    click_button "Save"
 
     assert_current_path projects_path
     assert_equal "New Name", project.reload.name
@@ -60,11 +62,32 @@ class InlineRenameTest < ApplicationSystemTestCase
     # check client-side, but still fails the model's presence validation
     # (which strips whitespace) server-side — an empty string wouldn't even
     # leave the browser, so this is what actually exercises that path.
-    fill_in "Rename Old Name", with: "   "
     click_button "Rename"
+    fill_in "Rename Old Name", with: "   "
+    click_button "Save"
 
     assert_current_path projects_path
     assert_text "Name can't be blank"
     assert_selector "input[value='Old Name']"
+  end
+
+  test "the name stays locked until Rename is clicked, and Cancel restores it" do
+    user = User.create!(name: "Renamer", email: "rename4@kapow.test", password: "password123")
+    user.projects.create!(name: "Old Name", format: :comic)
+
+    sign_in(user)
+    visit projects_path
+
+    assert find_field("Rename Old Name").readonly?
+    assert_no_button "Save"
+
+    click_button "Rename"
+    assert_not find_field("Rename Old Name").readonly?
+    fill_in "Rename Old Name", with: "Something Else"
+    click_button "Cancel"
+
+    assert find_field("Rename Old Name").readonly?
+    assert_selector "input[value='Old Name']"
+    assert_no_text "Saved."
   end
 end
