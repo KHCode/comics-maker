@@ -6,7 +6,7 @@ module ProjectsHelper
   FORMAT_PREVIEWS = {
     "comic" => { label: "Comic", sublabel: "6.625×10.25\"" },
     "manga_b5" => { label: "Manga B5", sublabel: "176×250mm" },
-    "newspaper_strip" => { label: "Newspaper strip", sublabel: nil },
+    "newspaper_strip" => { label: "Newspaper strip", sublabel: "3:1 strip" },
     "webtoon" => { label: "Webtoon", sublabel: "500×1500 per unit" }
   }.freeze
 

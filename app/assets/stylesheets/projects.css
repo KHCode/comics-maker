@@ -13,13 +13,36 @@
   gap: 0.5rem;
 }
 
+/* Each card is wrapped in its own button_to <form>, so those forms are
+   the flex items — flex-end lines up the bottoms of the cards (and their
+   labels) despite each format's preview being a different height. */
 .format-cards {
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 1.5rem;
 }
 
 .format-card {
   text-align: center;
+  font-size: 1.25rem;
+  padding: 1.25rem 1.5rem;
+}
+
+/* Scoped to the card so the project list's 56px placeholder thumbnail
+   (also a .format-preview) keeps its own size. */
+.format-card .format-preview {
+  width: 130px;
+  margin: 0 auto 1rem;
+}
+
+/* At 130px wide, webtoon's 1:3 shape would be ~390px tall and tower over
+   the other cards — cap it by height instead, letting aspect-ratio derive
+   the (narrower) width so the shape stays true. */
+.format-card .format-preview--webtoon {
+  width: auto;
+  height: 260px;
 }
 
 .format-preview {
