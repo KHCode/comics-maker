@@ -26,7 +26,5 @@ Rails.application.routes.draw do
   # creation from the Save dialog).
   resources :folders, only: %i[ create ]
 
-  # Defines the root path route ("/") — the New Comic / Open Comic chooser,
-  # which links out to projects#new and projects#index respectively.
   root "home#show"
 end

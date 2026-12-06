@@ -5,12 +5,6 @@
   <%= link_to "Start a new comic", new_project_path, class: "page-switch-link" %>
 </div>
 
-<%# Folders are tabs right here rather than a separate page (see
-    ProjectsController#index and project_tabs_controller.js) — every
-    folder and everything filed into it is viewable without leaving this
-    page. With no folders yet there's nothing to switch between, so skip
-    the tabs rather than showing a single redundant one — just the
-    "+ New folder" link, where the tabs would be. %>
 <% if @folders.any? %>
   <div data-controller="project-tabs">
     <nav class="project-tabs">

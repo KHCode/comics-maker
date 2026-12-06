@@ -19,9 +19,6 @@
   --color-text: var(--color-ink);
   --color-border: var(--color-ink);
   --color-link: #1a5fb4;
-
-  /* Laid over a button's own fill on hover (see buttons.css) — darkens
-     here, lightens in dark mode below. */
   --hover-tint: rgb(0 0 0 / 0.1);
 
   --border-width: 1px;

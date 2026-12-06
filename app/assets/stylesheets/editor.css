@@ -46,9 +46,6 @@
   flex: 1;
   min-height: 0; /* let this child shrink and scroll internally, instead of growing past .editor's fixed height */
   overflow-y: auto;
-  /* Keeps the flash messages and empty-state hint off the canvas's top
-     edge. .pages trims its own top padding by the same amount, so the
-     first page still starts 2rem down. */
   padding-top: 1rem;
   /* No overflow-x set: per the CSS overflow spec, setting only one axis
      to a non-visible value computes the other axis's initial `visible`

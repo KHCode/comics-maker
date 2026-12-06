@@ -7,10 +7,6 @@ input[type="submit"],
   display: inline-block;
   font-family: inherit;
   font-weight: 700;
-  /* Fixed, not `normal`: a `normal` line box grows to fit a fallback
-     font's taller metrics, so an emoji label
-     would make its button — and its whole tray row — taller than the
-     rest. */
   line-height: 1.25;
   text-decoration: none;
   color: var(--color-text);
@@ -21,12 +17,6 @@ input[type="submit"],
   cursor: pointer;
 }
 
-/* Hover shifts every button's color by laying a translucent tint over
-   whatever fill it already has (base, orange, red, active-tab blue, …),
-   so no variant needs its own hover color. A background-image, not a
-   filter, so the text color is left alone. Color swatches are excluded —
-   tinting them would misrepresent the color they pick — as is the
-   .link-button (see below). */
 button:hover:not(:disabled, .ink-color, .floating-bar-swatch, .link-button),
 input[type="submit"]:hover:not(:disabled),
 .btn:hover {
@@ -64,8 +54,6 @@ input[type="submit"]:disabled {
   color: var(--color-ink);
 }
 
-/* A <button> that reads as a plain text link (inline Rename/Save/Cancel,
-   "+ New folder"). */
 .link-button {
   font-weight: inherit;
   color: var(--color-link);

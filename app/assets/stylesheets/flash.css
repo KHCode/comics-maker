@@ -1,5 +1,3 @@
-/* Half the available width, centered — but never narrower than 20rem
-   (or wider than its container), so it stays readable on a phone. */
 .flash {
   width: min(100%, max(50%, 20rem));
   margin: 0 auto 1rem;
@@ -10,16 +8,11 @@
   background: var(--color-surface-raised);
 }
 
-/* A deeper red than --color-sfx-red: white text on sfx red falls just
-   short of WCAG AA contrast, while this shade clears it. White (not
-   --color-text) since the fill doesn't change in dark mode. */
 .flash--alert {
   color: #fff;
   background: var(--color-alert-red);
 }
 
-/* Explicit ink, not --color-text: the green fill stays bright in dark
-   mode too (same reasoning as .btn--view). */
 .flash--notice {
   color: var(--color-ink);
   background: var(--color-green);
