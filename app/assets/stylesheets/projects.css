@@ -168,7 +168,7 @@
 .inline-rename-form .rename-link {
   font-weight: inherit;
   font-size: smaller;
-  color: LinkText;
+  color: var(--color-link);
   background: none;
   border: none;
   padding: 0;
@@ -189,7 +189,7 @@
 }
 
 .page-switch-link {
-  color: LinkText;
+  color: var(--color-link);
   text-decoration: none;
 }
 

@@ -18,6 +18,7 @@
   --color-surface-raised: var(--color-paper);
   --color-text: var(--color-ink);
   --color-border: var(--color-ink);
+  --color-link: #1a5fb4;
 
   /* Laid over a button's own fill on hover (see buttons.css) — darkens
      here, lightens in dark mode below. */
@@ -33,6 +34,7 @@
     --color-surface-raised: #26231c;
     --color-text: var(--color-paper);
     --color-border: var(--color-paper);
+    --color-link: #8cc4ff;
     --hover-tint: rgb(255 255 255 / 0.12);
   }
 }
@@ -42,5 +44,6 @@
   --color-surface-raised: #26231c;
   --color-text: var(--color-paper);
   --color-border: var(--color-paper);
+  --color-link: #8cc4ff;
   --hover-tint: rgb(255 255 255 / 0.12);
 }
