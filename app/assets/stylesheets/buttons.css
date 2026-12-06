@@ -7,14 +7,20 @@ input[type="submit"],
   display: inline-block;
   font-family: inherit;
   font-weight: 700;
+  line-height: 1.25;
   text-decoration: none;
   color: var(--color-text);
   background: var(--color-surface-raised);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--color-border);
   padding: 0.5rem 0.9rem;
   cursor: pointer;
+}
+
+button:hover:not(:disabled, .ink-color, .floating-bar-swatch, .link-button),
+input[type="submit"]:hover:not(:disabled),
+.btn:hover {
+  background-image: linear-gradient(var(--hover-tint), var(--hover-tint));
 }
 
 button:active:not(:disabled),
@@ -46,6 +52,15 @@ input[type="submit"]:disabled {
 .btn--danger {
   background: var(--color-sfx-red);
   color: var(--color-ink);
+}
+
+.link-button {
+  font-weight: inherit;
+  color: var(--color-link);
+  background: none;
+  border: none;
+  padding: 0;
+  text-decoration: none;
 }
 
 /* A lighter-touch button for small, per-item actions that shouldn't

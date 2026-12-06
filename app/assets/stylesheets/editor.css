@@ -46,6 +46,7 @@
   flex: 1;
   min-height: 0; /* let this child shrink and scroll internally, instead of growing past .editor's fixed height */
   overflow-y: auto;
+  padding-top: 1rem;
   /* No overflow-x set: per the CSS overflow spec, setting only one axis
      to a non-visible value computes the other axis's initial `visible`
      as `auto` too — so a too-wide zoomed multi-column row (see .pages)
@@ -92,7 +93,7 @@
   /* Approximates the doc's 44-page-unit gutter between pages; not an exact
      unit-to-pixel conversion since page width scales with viewport. */
   gap: 2rem;
-  padding: 2rem 0;
+  padding: 1rem 0 2rem;
 }
 
 .page {
@@ -312,7 +313,7 @@
 }
 
 .panel-floating-bar .floating-bar-button--active rect {
-  fill: var(--color-accent);
+  fill: var(--color-active-element);
 }
 
 .panel-floating-bar .floating-bar-button text {
@@ -562,7 +563,7 @@
 }
 
 .text-floating-bar .floating-bar-button--active {
-  background: var(--color-accent);
+  background: var(--color-active-element);
   color: var(--color-ink);
 }
 
@@ -616,9 +617,34 @@
   pointer-events: none;
 }
 
+/* Draw tool icons, from a 4-cell sprite (pen, marker, eraser, bucket).
+   Used as a mask filled with currentColor rather than a background image,
+   so the glyph follows the button's text color in dark mode and when
+   active. Drawn larger than the button's 1.25em line-height (the glyphs
+   only fill part of each cell), with negative vertical margins so the
+   icon's margin box — and so the button — stays the same height as the
+   rest of the tray. */
+.ink-tool-icon {
+  display: inline-block;
+  width: 2em;
+  height: 2em;
+  margin: -0.375em -0.25em;
+  vertical-align: top;
+  background-color: currentColor;
+  -webkit-mask: url("drawing-tools-sprite.png") no-repeat;
+  mask: url("drawing-tools-sprite.png") no-repeat;
+  -webkit-mask-size: 400% 100%;
+  mask-size: 400% 100%;
+}
+
+.ink-tool-icon--pen    { -webkit-mask-position: 0% 0;      mask-position: 0% 0; }
+.ink-tool-icon--marker { -webkit-mask-position: 33.333% 0; mask-position: 33.333% 0; }
+.ink-tool-icon--eraser { -webkit-mask-position: 66.667% 0; mask-position: 66.667% 0; }
+.ink-tool-icon--bucket { -webkit-mask-position: 100% 0;    mask-position: 100% 0; }
+
 .ink-tool--active,
 .ink-size--active {
-  background: var(--color-accent);
+  background: var(--color-active-element);
   color: var(--color-ink);
 }
 
@@ -637,8 +663,10 @@
 }
 
 .draw-layer-tabs {
+  /* No margin here: it's a flex item of the (wrapping, center-aligned)
+     tray, whose row gap already spaces it — a margin would make its row
+     taller than every other mode's and shift that row's buttons down. */
   display: flex;
-  margin-bottom: 0.5rem;
 }
 
 .draw-layer-tab {
@@ -648,7 +676,7 @@
 }
 
 .draw-layer-tab--active {
-  background: var(--color-accent);
+  background: var(--color-active-element);
   color: var(--color-ink);
 }
 
@@ -683,7 +711,7 @@
 }
 
 .mode-tab--active {
-  background: var(--color-accent);
+  background: var(--color-active-element);
   /* Explicit ink, not --color-text: the accent fill stays bright yellow in
      dark mode too, so the theme-swapped (near-white) text would be unreadable. */
   color: var(--color-ink);

@@ -1,0 +1,10 @@
+<%= form_with model: Folder.new, url: folders_path, class: "new-folder-form", data: { controller: "new-folder" } do |form| %>
+  <span class="new-folder-fields" hidden data-new-folder-target="fields">
+    <%= form.label :name, "New folder name", class: "visually-hidden" %>
+    <%= form.text_field :name, required: true, placeholder: "Folder name",
+          data: { new_folder_target: "input", action: "keydown->new-folder#keydown" } %>
+    <button type="submit" class="link-button">Save</button>
+    <button type="button" class="link-button" data-action="click->new-folder#cancel">Cancel</button>
+  </span>
+  <button type="button" class="link-button" data-action="click->new-folder#open">+ New folder</button>
+<% end %>

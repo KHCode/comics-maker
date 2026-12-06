@@ -1,0 +1,18 @@
+<%= render "shared/signed_in_bar" %>
+
+<div class="page-heading">
+  <h1>Start a new comic</h1>
+  <%= link_to "Open an existing comic", projects_path, class: "page-switch-link" %>
+</div>
+
+<div class="format-cards">
+  <% ProjectsHelper::FORMAT_PREVIEWS.each do |format, preview| %>
+    <%= button_to projects_path, params: { format: format }, class: "format-card" do %>
+      <div class="format-preview format-preview--<%= format %>"></div>
+      <div><%= preview[:label] %></div>
+      <% if preview[:sublabel] %>
+        <small><%= preview[:sublabel] %></small>
+      <% end %>
+    <% end %>
+  <% end %>
+</div>

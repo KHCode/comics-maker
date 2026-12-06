@@ -6,7 +6,10 @@ class ProjectsController < ApplicationController
     # alongside it (see projects/index.html.erb's project-tabs), all
     # rendered here so switching between them never leaves this page.
     @projects = Current.user.projects.where(folder_id: nil).includes(:pages).order(updated_at: :desc)
-    @folders = Current.user.folders.includes(projects: :pages).order(:name)
+    @folders = Current.user.folders.includes(projects: :pages).order(:created_at, :id)
+  end
+
+  def new
   end
 
   def show
@@ -30,7 +33,7 @@ class ProjectsController < ApplicationController
 
   def create
     unless Project.formats.key?(params[:format])
-      return redirect_to projects_path, alert: "Choose a valid comic format."
+      return redirect_to new_project_path, alert: "Choose a valid comic format."
     end
 
     project = Current.user.projects.new(
@@ -46,7 +49,7 @@ class ProjectsController < ApplicationController
     if project.save
       redirect_to project_path(project), notice: "#{project.name} created."
     else
-      redirect_to projects_path, alert: project.errors.full_messages.to_sentence
+      redirect_to new_project_path, alert: project.errors.full_messages.to_sentence
     end
   end
 

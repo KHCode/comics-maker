@@ -14,11 +14,17 @@
         id would otherwise collide across every row in the list (multiple
         projects, one <form> each, all for the same model name), leaving
         every label associated with only the first row's field. %>
-    <%= form_with model: project, url: project_path(project), method: :patch, class: "inline-rename-form" do |form| %>
+    <%= form_with model: project, url: project_path(project), method: :patch, class: "inline-rename-form",
+          data: { controller: "inline-rename", action: "submit->inline-rename#preventLockedSubmit" } do |form| %>
       <%= form.label :name, "Rename #{project.name}", for: "project_name_#{project.id}", class: "visually-hidden" %>
-      <%= form.text_field :name, required: true, id: "project_name_#{project.id}" %>
+      <%= form.text_field :name, required: true, readonly: true, id: "project_name_#{project.id}",
+            data: { inline_rename_target: "input", action: "keydown->inline-rename#keydown" } %>
       <%= hidden_field_tag :return_to, request.fullpath, id: "return_to_#{project.id}" %>
-      <%= form.submit "Rename" %>
+      <button type="button" class="link-button" data-inline-rename-target="renameButton" data-action="click->inline-rename#edit">Rename</button>
+      <span class="inline-rename-edit-buttons" hidden data-inline-rename-target="editButtons">
+        <button type="submit" class="link-button">Save</button>
+        <button type="button" class="link-button" data-action="click->inline-rename#cancel">Cancel</button>
+      </span>
     <% end %>
     (<%= project.format.humanize %>)
     <br>

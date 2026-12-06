@@ -1,18 +1,21 @@
 .flash {
+  width: min(100%, max(50%, 20rem));
+  margin: 0 auto 1rem;
+  text-align: center;
   padding: 0.5rem 0.75rem;
-  margin-bottom: 1rem;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface-raised);
 }
 
 .flash--alert {
-  color: var(--color-sfx-red);
-  border-color: var(--color-sfx-red);
+  color: #fff;
+  background: var(--color-alert-red);
 }
 
 .flash--notice {
-  color: #007a3d;
+  color: var(--color-ink);
+  background: var(--color-green);
 }
 
 .field-errors {
