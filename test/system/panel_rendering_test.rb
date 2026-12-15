@@ -55,4 +55,30 @@ class PanelRenderingTest < ApplicationSystemTestCase
     assert_equal "url(#panel-clip-box1)", box_polygon["clip-path"]
     assert_equal "50,50 300,50 300,300 50,300", box_polygon["points"]
   end
+
+  test "renders a curved (Round) panel as a smooth path, not a polygon" do
+    user = User.create!(name: "Curve Tester", email: "curve-tester@kapow.test", password: "password123")
+    project = user.projects.create!(name: "Curve Test", format: :comic)
+    page = project.pages.create!(position: 1, name: "Page 1")
+
+    round = { "id" => "round1", "pts" => ellipse_points(310, 500, 120, 120, count: 14), "curved" => true, "strokes" => [], "photo" => nil }
+    page.update!(data: { "schema_version" => 1, "panels" => [ round ], "texts" => [] })
+
+    visit new_session_path
+    fill_in "Email", with: user.email
+    fill_in "Password", with: "password123"
+    click_button "Sign in"
+    assert_text "Signed in as Curve Tester"
+
+    visit project_path(project)
+
+    within "svg.page-canvas" do
+      assert_selector "path.panel-outline[data-panel-id='round1']"
+      assert_no_selector "polygon.panel-outline"
+      assert_selector "clipPath path", count: 1, visible: false
+    end
+
+    outline = find("path.panel-outline[data-panel-id='round1']")
+    assert_match(/\AM .* C .* Z\z/, outline["d"])
+  end
 end

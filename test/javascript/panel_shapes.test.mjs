@@ -66,3 +66,10 @@ test("newPanel generates a unique id when none is given", () => {
   const b = newPanel("box", 0, 0, 10, 10)
   assert.notEqual(a.id, b.id)
 })
+
+test("newPanel marks only Round panels as curved", () => {
+  assert.equal(newPanel("round", 0, 0, 100, 100).curved, true)
+  for (const kind of [ "box", "slant", "burst" ]) {
+    assert.equal(newPanel(kind, 0, 0, 100, 100).curved, false)
+  }
+})
