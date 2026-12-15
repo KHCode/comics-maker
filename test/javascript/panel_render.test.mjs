@@ -2,7 +2,7 @@
 
 import test from "node:test"
 import assert from "node:assert/strict"
-import { panelToRenderData, clipPathId, pointsToAttr, pointsToPathD } from "../../app/javascript/kapow/panel_render.js"
+import { panelToRenderData, clipPathId, pointsToAttr, pointsToPathD, pointsToSmoothPathD, panelPathD } from "../../app/javascript/kapow/panel_render.js"
 
 function ellipsePoints(cx, cy, rx, ry, count = 14) {
   return Array.from({ length: count }, (_, i) => {
@@ -74,4 +74,52 @@ test("renders a Burst panel (20-point star)", () => {
 
 test("pointsToPathD renders a closed path with M/L/Z", () => {
   assert.equal(pointsToPathD([ [ 0, 0 ], [ 100, 0 ], [ 100, 100 ] ]), "M 0,0 L 100,0 L 100,100 Z")
+})
+
+// parses only the "M x,y (C ...)* Z" shape pointsToSmoothPathD emits
+function sampleSmoothPath(d, steps = 8) {
+  const nums = d.match(/-?[\d.]+(?:e-?\d+)?/g).map(Number)
+  let [ px, py ] = nums.slice(0, 2)
+  const samples = []
+  for (let i = 2; i < nums.length; i += 6) {
+    const [ c1x, c1y, c2x, c2y, x, y ] = nums.slice(i, i + 6)
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps
+      const u = 1 - t
+      samples.push([
+        u * u * u * px + 3 * u * u * t * c1x + 3 * u * t * t * c2x + t * t * t * x,
+        u * u * u * py + 3 * u * u * t * c1y + 3 * u * t * t * c2y + t * t * t * y
+      ])
+    }
+    px = x
+    py = y
+  }
+  return samples
+}
+
+test("pointsToSmoothPathD through evenly spaced circle points draws a true circle", () => {
+  for (const count of [ 4, 14 ]) {
+    const d = pointsToSmoothPathD(ellipsePoints(0, 0, 100, 100, count))
+    assert.match(d, /^M .* Z$/)
+    assert.equal((d.match(/C /g) || []).length, count)
+    for (const [ x, y ] of sampleSmoothPath(d)) {
+      assert.ok(Math.abs(Math.hypot(x, y) - 100) < 0.1, `radius off at ${x},${y} (${count} points)`)
+    }
+  }
+})
+
+test("pointsToSmoothPathD through evenly spaced ellipse points draws a true ellipse", () => {
+  const d = pointsToSmoothPathD(ellipsePoints(310, 400, 120, 150, 14))
+  for (const [ x, y ] of sampleSmoothPath(d)) {
+    const r = Math.hypot((x - 310) / 120, (y - 400) / 150)
+    assert.ok(Math.abs(r - 1) < 0.001, `off the ellipse at ${x},${y}`)
+  }
+})
+
+test("panelPathD is smooth only for curved panels", () => {
+  const pts = ellipsePoints(0, 0, 100, 100, 14)
+  assert.equal(panelPathD({ id: "p", pts }), pointsToPathD(pts))
+  assert.equal(panelPathD({ id: "p", pts, curved: true }), pointsToSmoothPathD(pts))
+  assert.equal(panelToRenderData({ id: "p", pts, curved: true }).curved, true)
+  assert.equal(panelToRenderData({ id: "p", pts }).curved, false)
 })

@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { panelToRenderData, pointsToAttr, pointsToPathD, clipPathId } from "kapow/panel_render"
+import { panelToRenderData, pointsToAttr, pointsToPathD, pointsToSmoothPathD, panelPathD, clipPathId } from "kapow/panel_render"
 import { generateId } from "kapow/panel_shapes"
 import {
   boundingBox,
@@ -148,19 +148,17 @@ export default class extends Controller {
   }
 
   clear() {
-    this.canvasTarget.querySelectorAll(":scope > polygon.panel-outline, :scope > .panel-background, :scope > .panel-handle, :scope > .photo-handle, :scope > .panel-floating-bar, :scope > .panel-focus-dim, :scope > .panel-photo, :scope > .panel-fills, :scope > .panel-ink, :scope > defs").forEach((el) => el.remove())
+    this.canvasTarget.querySelectorAll(":scope > .panel-outline, :scope > .panel-background, :scope > .panel-handle, :scope > .photo-handle, :scope > .panel-floating-bar, :scope > .panel-focus-dim, :scope > .panel-photo, :scope > .panel-fills, :scope > .panel-ink, :scope > defs").forEach((el) => el.remove())
     this._defs = null
     this._floatingBar = null
   }
 
   renderPanel(panel) {
-    const { clipPathId: clipId, pointsAttr } = panelToRenderData(panel)
+    const { clipPathId: clipId } = panelToRenderData(panel)
 
     const clipPath = document.createElementNS(SVG_NS, "clipPath")
     clipPath.setAttribute("id", clipId)
-    const clipPolygon = document.createElementNS(SVG_NS, "polygon")
-    clipPolygon.setAttribute("points", pointsAttr)
-    clipPath.appendChild(clipPolygon)
+    clipPath.appendChild(this.buildPanelShape(panel))
     this.defs.appendChild(clipPath)
 
     // An opaque backing shape, painted before anything else this panel
@@ -173,8 +171,7 @@ export default class extends Controller {
     // has set panel.bg to something else — a plain SVG presentation
     // attribute couldn't do this, since any CSS class rule always beats
     // one regardless of selector specificity; only an inline style does.
-    const background = document.createElementNS(SVG_NS, "polygon")
-    background.setAttribute("points", pointsAttr)
+    const background = this.buildPanelShape(panel)
     background.setAttribute("class", "panel-background")
     background.dataset.panelId = panel.id
     if (panel.bg) background.style.fill = panel.bg
@@ -208,7 +205,7 @@ export default class extends Controller {
     this.renderFillsGroup(panel.id, panel.fills || [])
 
     // Ink is appended (and clipped to the panel's own shape) before the
-    // outline polygon below, so the panel's border always renders crisp on
+    // outline shape below, so the panel's border always renders crisp on
     // top of any ink that reaches its edge, rather than being painted over.
     const inkGroup = document.createElementNS(SVG_NS, "g")
     inkGroup.setAttribute("class", "panel-ink")
@@ -217,13 +214,25 @@ export default class extends Controller {
     this.canvasTarget.appendChild(inkGroup)
     this.renderInkGroup(panel.id, panel.strokes)
 
-    const polygon = document.createElementNS(SVG_NS, "polygon")
-    polygon.setAttribute("points", pointsAttr)
-    polygon.setAttribute("class", panel.id === this.selectedPanelId ? "panel-outline panel-outline--selected" : "panel-outline")
-    polygon.setAttribute("clip-path", `url(#${clipId})`)
-    polygon.dataset.panelId = panel.id
-    polygon.addEventListener("pointerdown", (event) => this.handlePanelPointerDown(event, panel.id))
-    this.canvasTarget.appendChild(polygon)
+    const outline = this.buildPanelShape(panel)
+    outline.setAttribute("class", panel.id === this.selectedPanelId ? "panel-outline panel-outline--selected" : "panel-outline")
+    outline.setAttribute("clip-path", `url(#${clipId})`)
+    outline.dataset.panelId = panel.id
+    outline.addEventListener("pointerdown", (event) => this.handlePanelPointerDown(event, panel.id))
+    this.canvasTarget.appendChild(outline)
+  }
+
+  // updatePanelDom redraws mid-drag from bare pts, with no panel object, so
+  // the element's tag is the only record of whether the panel is curved.
+  buildPanelShape(panel) {
+    const shape = document.createElementNS(SVG_NS, panel.curved ? "path" : "polygon")
+    this.setPanelShapePoints(shape, panel.pts)
+    return shape
+  }
+
+  setPanelShapePoints(shape, pts) {
+    if (shape.tagName === "path") shape.setAttribute("d", pointsToSmoothPathD(pts))
+    else shape.setAttribute("points", pointsToAttr(pts))
   }
 
   // Rebuilds one panel's ink strokes as <polyline> elements — used both for
@@ -394,7 +403,7 @@ export default class extends Controller {
     const overlay = document.createElementNS(SVG_NS, "path")
     overlay.setAttribute("class", "panel-focus-dim")
     overlay.setAttribute("fill-rule", "evenodd")
-    overlay.setAttribute("d", `${pointsToPathD(outerPts)} ${pointsToPathD(panel.pts)}`)
+    overlay.setAttribute("d", `${pointsToPathD(outerPts)} ${panelPathD(panel)}`)
     overlay.addEventListener("pointerdown", (event) => {
       event.stopPropagation()
       this.exitFocus()
@@ -599,6 +608,7 @@ export default class extends Controller {
     const duplicate = {
       id: generateId(),
       pts: translatePoints(panel.pts, DUPLICATE_OFFSET, DUPLICATE_OFFSET),
+      curved: panel.curved ?? false,
       strokes: panel.strokes.map((stroke) => ({ ...stroke, pts: stroke.pts.map(([ x, y ]) => [ x, y ]) })),
       photo: panel.photo ? { ...panel.photo } : null,
       bg: panel.bg ?? null,
@@ -885,15 +895,10 @@ export default class extends Controller {
     panelCanvas.height = height
     const panelCtx = panelCanvas.getContext("2d")
     panelCtx.fillStyle = "#fff"
-    panelCtx.beginPath()
-    panel.pts.forEach(([ x, y ], i) => {
-      const rx = toRasterX(x)
-      const ry = toRasterY(y)
-      if (i === 0) panelCtx.moveTo(rx, ry)
-      else panelCtx.lineTo(rx, ry)
-    })
-    panelCtx.closePath()
-    panelCtx.fill()
+    // must stay equivalent to toRasterX/toRasterY, which place the ink below
+    panelCtx.setTransform(scale, 0, 0, scale, 1 - minX * scale, 1 - minY * scale)
+    panelCtx.fill(new Path2D(panelPathD(panel)))
+    panelCtx.setTransform(1, 0, 0, 1, 0, 0)
     const insidePanelAlpha = panelCtx.getImageData(0, 0, width, height).data
 
     const inkCanvas = document.createElement("canvas")
@@ -1451,16 +1456,14 @@ export default class extends Controller {
   // Updates the live DOM during a drag without a full clear/rebuild, so
   // the dragged element itself is never torn down mid-gesture.
   updatePanelDom(panelId, pts, strokes = null, photo = undefined, fills = null) {
-    const pointsAttr = pointsToAttr(pts)
-
-    const polygon = this.canvasTarget.querySelector(`polygon.panel-outline[data-panel-id="${panelId}"]`)
-    if (polygon) polygon.setAttribute("points", pointsAttr)
+    const outline = this.canvasTarget.querySelector(`.panel-outline[data-panel-id="${panelId}"]`)
+    if (outline) this.setPanelShapePoints(outline, pts)
 
     const background = this.canvasTarget.querySelector(`.panel-background[data-panel-id="${panelId}"]`)
-    if (background) background.setAttribute("points", pointsAttr)
+    if (background) this.setPanelShapePoints(background, pts)
 
-    const clipPolygon = this.canvasTarget.querySelector(`#${clipPathId(panelId)} polygon`)
-    if (clipPolygon) clipPolygon.setAttribute("points", pointsAttr)
+    const clipShape = this.canvasTarget.querySelector(`#${clipPathId(panelId)} > *`)
+    if (clipShape) this.setPanelShapePoints(clipShape, pts)
 
     if (photo !== undefined) this.renderPhotoGroup(panelId, { pts, photo })
 

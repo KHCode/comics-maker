@@ -29,7 +29,8 @@ export function slantPoints(x, y, width, height, skew = 0.2) {
   ]
 }
 
-// A 14-point polygon approximating an ellipse inscribed in the box.
+// 14 points on the inscribed ellipse. They render as a true ellipse, not a
+// 14-gon, only because newPanel marks Round panels `curved`.
 export function roundPoints(x, y, width, height, count = 14) {
   const cx = x + width / 2
   const cy = y + height / 2
@@ -84,6 +85,8 @@ export function newPanel(kind, x, y, width, height, id = generateId()) {
   return {
     id,
     pts: generatePanelPoints(kind, x, y, width, height),
+    // the only part of `kind` that persists: nothing in pts alone says "round"
+    curved: kind === "round",
     strokes: [],
     photo: null,
     // Draw mode's paint bucket (see panel_controller.js#startBucketFill):
