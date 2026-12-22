@@ -11,7 +11,7 @@ import {
   insertMidpointVertex,
   removeVertex
 } from "kapow/panel_geometry"
-import { INK_TOOLS, INK_SIZES, INK_COLORS, pressureOrDefault, strokeWidth, eraseStrokes, hexToRgb } from "kapow/ink"
+import { INK_TOOLS, INK_SIZE_DEFAULT, INK_COLORS, pressureOrDefault, strokeWidth, eraserRadius, eraseStrokes, hexToRgb } from "kapow/ink"
 import { bucketFillRegion, filledBounds } from "kapow/flood_fill"
 import {
   defaultPhoto,
@@ -42,7 +42,7 @@ const DUPLICATE_OFFSET = 24
 
 // Paint bucket (see startBucketFill) — raster pixels per page unit used
 // only for that click's own one-off flood-fill computation, never stored.
-// High enough that a typical ink stroke width (4-14 units, see INK_SIZES)
+// High enough that a typical ink stroke width (1-20 units, see INK_SIZE_MAX)
 // rasterizes as a solid multi-pixel-thick wall the fill can't leak
 // through; not so high that flood-filling a full-bleed panel is slow.
 const BUCKET_FILL_SCALE = 2
@@ -52,12 +52,6 @@ const BUCKET_FILL_SCALE = 2
 // edge into the dimmed context, not a large buffer that eats into how big
 // the panel itself renders.
 const FOCUS_MARGIN_RATIO = 0.04
-
-// The eraser's hit-test radius (page units) is a multiple of the current
-// brush size's base width — bigger than the equivalent pen/marker stroke
-// so it's actually usable as an eraser rather than requiring pixel-precise
-// passes over thin ink lines.
-const ERASER_RADIUS_MULTIPLIER = 1.5
 
 // How far (screen pixels, not page units — this is about perceiving a
 // deliberate drag vs. a stationary tap, which is inherently a physical/
@@ -797,7 +791,7 @@ export default class extends Controller {
     if (!panel) return
 
     const originalStrokes = panel.strokes.map((stroke) => ({ ...stroke, pts: stroke.pts.map(([ x, y ]) => [ x, y ]) }))
-    const radius = (INK_SIZES[this.currentDrawSize] ?? INK_SIZES.m) * ERASER_RADIUS_MULTIPLIER
+    const radius = eraserRadius(this.currentDrawSize)
     const eraserPts = []
     let currentStrokes = originalStrokes
 
@@ -985,7 +979,7 @@ export default class extends Controller {
   }
 
   get currentDrawSize() {
-    return this.editorElement?.dataset.editorDrawSizeValue || "m"
+    return Number(this.editorElement?.dataset.editorDrawSizeValue) || INK_SIZE_DEFAULT
   }
 
   // "ink" or "photo" — which of Draw mode's two layers the tray is
