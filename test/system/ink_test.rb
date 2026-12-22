@@ -91,7 +91,7 @@ class InkTest < ApplicationSystemTestCase
     stroke = stored_panel["strokes"].first
     assert_equal "pen", stroke["tool"]
     assert_equal 1, stroke["op"]
-    assert_equal 8, stroke["w"] # size "m" default (8), pen's 1x multiplier, default (mouse) pressure
+    assert_equal 8, stroke["w"] # default base width (8), pen's 1x multiplier, default (mouse) pressure
     assert stroke["pts"].length >= 2
   end
 
@@ -130,8 +130,46 @@ class InkTest < ApplicationSystemTestCase
     assert_equal target_color, stroke["color"]
   end
 
-  test "picking the L brush size draws a wider stroke" do
+  def set_size_slider(tool, value)
+    slider = find(".ink-tool-wrap[data-tool='#{tool}'] .ink-size-slider", visible: :all)
+    page.execute_script(<<~JS, slider, value)
+      arguments[0].value = arguments[1]
+      arguments[0].dispatchEvent(new Event("input", { bubbles: true }))
+    JS
+  end
+
+  test "hovering a drawing tool shows its size slider, with a live preview and px label" do
     user = User.create!(name: "Inker", email: "ink4@kapow.test", password: "password123")
+    project = create_project_with_panel(user)
+
+    sign_in(user)
+    visit project_path(project)
+    switch_to_draw_mode
+
+    assert_no_selector ".ink-size-popover"
+    assert_no_selector "[data-editor-target='drawSize']", visible: :all
+
+    within(draw_tray) { find("button[aria-label='Pen']").hover }
+    popover = find(".ink-tool-wrap[data-tool='pen'] .ink-size-popover")
+    assert_equal "8", popover.find(".ink-size-slider").value
+    assert_equal "8px", popover.find(".ink-size-label").text
+    assert_equal 8, popover.find(".ink-size-dot", visible: :all).native.size.width
+
+    set_size_slider("pen", 15)
+    assert_equal "15px", popover.find(".ink-size-label").text
+    assert_equal 15, popover.find(".ink-size-dot", visible: :all).native.size.width
+
+    # Marker's popover shares the size but shows its own 2.4x mark.
+    within(draw_tray) { find("button[aria-label='Marker']").hover }
+    assert_no_selector ".ink-tool-wrap[data-tool='pen'] .ink-size-popover"
+    assert_equal "36px", find(".ink-tool-wrap[data-tool='marker'] .ink-size-label").text
+
+    find("polygon.panel-outline[data-panel-id='p1']").hover
+    assert_no_selector ".ink-size-popover"
+  end
+
+  test "dragging the size slider changes the width of new strokes" do
+    user = User.create!(name: "Inker", email: "ink4b@kapow.test", password: "password123")
     project = create_project_with_panel(user)
 
     sign_in(user)
@@ -139,7 +177,7 @@ class InkTest < ApplicationSystemTestCase
     switch_to_draw_mode
     focus_panel
 
-    within(draw_tray) { click_button "L" }
+    set_size_slider("pen", 14)
     drag_element_by(panel_polygon, 60, 40)
 
     stroke = stored_panel["strokes"].first

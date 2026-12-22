@@ -4,7 +4,12 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import {
   INK_TOOLS,
-  INK_SIZES,
+  INK_SIZE_MIN,
+  INK_SIZE_MAX,
+  INK_SIZE_DEFAULT,
+  normalizeInkSize,
+  eraserRadius,
+  toolTipDiameter,
   INK_COLORS,
   pressureOrDefault,
   strokeWidth,
@@ -40,19 +45,46 @@ test("pressureOrDefault falls back to 0.5 for a zero/missing reading", () => {
   assert.equal(pressureOrDefault(undefined), 0.5)
 })
 
-test("strokeWidth at default pressure is just the size's base width for Pen", () => {
-  assert.equal(strokeWidth("m", "pen"), INK_SIZES.m)
-  assert.equal(strokeWidth("s", "pen"), INK_SIZES.s)
-  assert.equal(strokeWidth("l", "pen"), INK_SIZES.l)
+test("strokeWidth at default pressure is just the base width for Pen", () => {
+  assert.equal(strokeWidth(4, "pen"), 4)
+  assert.equal(strokeWidth(8, "pen"), 8)
+  assert.equal(strokeWidth(13, "pen"), 13)
 })
 
 test("strokeWidth applies Marker's 2.4x width multiplier", () => {
-  assert.equal(strokeWidth("m", "marker"), INK_SIZES.m * 2.4)
+  assert.equal(strokeWidth(8, "marker"), 19.2)
 })
 
 test("strokeWidth scales with pressure relative to the 0.5 default", () => {
-  assert.equal(strokeWidth("m", "pen", 1), INK_SIZES.m * 2)
-  assert.equal(strokeWidth("m", "pen", 0.25), INK_SIZES.m * 0.5)
+  assert.equal(strokeWidth(8, "pen", 1), 16)
+  assert.equal(strokeWidth(8, "pen", 0.25), 4)
+})
+
+test("strokeWidth clamps an out-of-range base width and defaults a missing one", () => {
+  assert.equal(strokeWidth(999, "pen"), INK_SIZE_MAX)
+  assert.equal(strokeWidth(0, "pen"), INK_SIZE_MIN)
+  assert.equal(strokeWidth(undefined, "pen"), INK_SIZE_DEFAULT)
+})
+
+test("normalizeInkSize parses slider strings", () => {
+  assert.equal(normalizeInkSize("12"), 12)
+  assert.equal(normalizeInkSize("nope"), INK_SIZE_DEFAULT)
+})
+
+test("eraserRadius is 1.5x the base width", () => {
+  assert.equal(eraserRadius(8), 12)
+})
+
+test("toolTipDiameter matches each tool's actual mark", () => {
+  assert.equal(toolTipDiameter(8, "pen"), 8)
+  assert.equal(toolTipDiameter(8, "marker"), 19.2)
+  assert.equal(toolTipDiameter(8, "eraser"), 24)
+})
+
+test("the largest tip still fits the 64px slider preview", () => {
+  for (const tool of [ "pen", "marker", "eraser" ]) {
+    assert.ok(toolTipDiameter(INK_SIZE_MAX, tool) <= 64)
+  }
 })
 
 test("INK_TOOLS gives Marker a 45% opacity and Pen full opacity", () => {

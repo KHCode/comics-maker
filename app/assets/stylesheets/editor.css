@@ -648,6 +648,75 @@
   color: var(--color-ink);
 }
 
+/* Size slider popover, shown above Pen/Marker/Eraser on hover (tap on
+   touch). The transparent padding-bottom bridges the gap to the button so
+   the pointer can travel up into it without firing pointerleave on the
+   wrap. Left-aligned rather than centered: Pen sits near the tray's left
+   edge and a centered popover would run off-screen there. */
+.ink-tool-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.ink-size-popover:not([hidden]) {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 8px;
+}
+
+.ink-size-popover:not([hidden])::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 8px 0;
+  z-index: -1;
+  background: var(--color-surface-raised);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.ink-size-slider {
+  width: 140px;
+  color-scheme: var(--native-color-scheme);
+  accent-color: var(--color-text);
+  margin-left: 0.75rem;
+}
+
+.ink-size-preview {
+  /* Fits the largest tip: Eraser's 3x diameter at INK_SIZE_MAX (60px). */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin: 0.375rem 0;
+}
+
+.ink-size-dot {
+  display: block;
+  flex: none;
+  border-radius: 50%;
+}
+
+.ink-size-dot[data-tool="eraser"] {
+  box-sizing: border-box;
+  border: 2px dashed var(--color-border);
+  background: var(--color-surface);
+}
+
+.ink-size-label {
+  min-width: 3.5em;
+  margin-right: 0.75rem;
+  color: var(--color-text);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .ink-color {
   width: 32px;
   height: 32px;

@@ -86,9 +86,19 @@
       <div class="draw-layer-panel" data-editor-target="drawLayerPanel" data-layer="ink">
         <div class="tray-section">
           <span class="tray-label">Tool</span>
-          <button type="button" class="ink-tool" data-editor-target="drawTool" data-tool="pen" data-action="click->editor#selectDrawTool" title="Pen" aria-label="Pen"><span class="ink-tool-icon ink-tool-icon--pen" aria-hidden="true"></span></button>
-          <button type="button" class="ink-tool" data-editor-target="drawTool" data-tool="marker" data-action="click->editor#selectDrawTool" title="Marker" aria-label="Marker"><span class="ink-tool-icon ink-tool-icon--marker" aria-hidden="true"></span></button>
-          <button type="button" class="ink-tool" data-editor-target="drawTool" data-tool="eraser" data-action="click->editor#selectDrawTool" title="Eraser" aria-label="Eraser"><span class="ink-tool-icon ink-tool-icon--eraser" aria-hidden="true"></span></button>
+          <% [ [ "pen", "Pen" ], [ "marker", "Marker" ], [ "eraser", "Eraser" ] ].each do |tool, label| %>
+            <span class="ink-tool-wrap" data-editor-target="sizeWrap" data-tool="<%= tool %>"
+                  data-action="pointerenter->editor#hoverSizeWrap pointerleave->editor#leaveSizeWrap focusin->editor#focusSizeWrap focusout->editor#blurSizeWrap">
+              <button type="button" class="ink-tool" data-editor-target="drawTool" data-tool="<%= tool %>" data-action="click->editor#selectDrawTool" title="<%= label %>" aria-label="<%= label %>"><span class="ink-tool-icon ink-tool-icon--<%= tool %>" aria-hidden="true"></span></button>
+              <span class="ink-size-popover" data-editor-target="sizePopover" hidden>
+                <input type="range" class="ink-size-slider" min="<%= EditorHelper::INK_SIZE_MIN %>" max="<%= EditorHelper::INK_SIZE_MAX %>" step="1"
+                       data-editor-target="sizeSlider" data-action="input->editor#updateDrawSize pointerdown->editor#startSizeDrag"
+                       aria-label="<%= label %> size">
+                <span class="ink-size-preview" aria-hidden="true"><span class="ink-size-dot" data-editor-target="sizeDot" data-tool="<%= tool %>"></span></span>
+                <span class="ink-size-label" data-editor-target="sizeLabel" data-tool="<%= tool %>"></span>
+              </span>
+            </span>
+          <% end %>
           <button type="button" class="ink-tool" data-editor-target="drawTool" data-tool="bucket" data-action="click->editor#selectDrawTool" title="Bucket" aria-label="Bucket"><span class="ink-tool-icon ink-tool-icon--bucket" aria-hidden="true"></span></button>
         </div>
         <div class="tray-section">
@@ -96,12 +106,6 @@
           <% EditorHelper::INK_COLORS.each do |hex| %>
             <button type="button" class="ink-color" style="background-color: <%= hex %>;" data-editor-target="drawColor" data-color="<%= hex %>" data-action="click->editor#selectDrawColor" aria-label="Ink color <%= hex %>"></button>
           <% end %>
-        </div>
-        <div class="tray-section">
-          <span class="tray-label">Size</span>
-          <button type="button" class="ink-size" data-editor-target="drawSize" data-size="s" data-action="click->editor#selectDrawSize">S</button>
-          <button type="button" class="ink-size" data-editor-target="drawSize" data-size="m" data-action="click->editor#selectDrawSize">M</button>
-          <button type="button" class="ink-size" data-editor-target="drawSize" data-size="l" data-action="click->editor#selectDrawSize">L</button>
         </div>
       </div>
 

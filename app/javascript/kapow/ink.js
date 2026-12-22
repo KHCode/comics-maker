@@ -14,9 +14,17 @@ export const INK_TOOLS = {
   marker: { widthMultiplier: 2.4, opacity: 0.45 }
 }
 
-// Base stroke widths (page units) for the 3 brush sizes, before the tool's
-// own width multiplier and pressure scaling are applied.
-export const INK_SIZES = { s: 4, m: 8, l: 14 }
+// Base stroke width range (page units) for the Draw tray's size slider,
+// before the tool's own width multiplier and pressure scaling are applied.
+// The max is held down so Marker (2.4x) and Eraser (3x diameter) still fit
+// the slider's preview box.
+export const INK_SIZE_MIN = 1
+export const INK_SIZE_MAX = 20
+export const INK_SIZE_DEFAULT = 8
+
+// The eraser's hit-test radius is a multiple of the base width: bigger than
+// the equivalent pen stroke so erasing doesn't need pixel-precise passes.
+export const ERASER_RADIUS_MULTIPLIER = 1.5
 
 // 7 swatches — Ink black plus 6 hues spanning the rest of the palette.
 // Keep in sync with EditorHelper::INK_COLORS (app/helpers/editor_helper.rb),
@@ -60,11 +68,28 @@ export function pressureOrDefault(pressure) {
 // the whole gesture rather than varying the line's weight along its
 // length. Normalized around DEFAULT_PRESSURE so ordinary (non-stylus)
 // input draws at exactly the brush size's own base width.
-export function strokeWidth(sizeKey, toolName, avgPressure = DEFAULT_PRESSURE) {
-  const baseWidth = INK_SIZES[sizeKey] ?? INK_SIZES.m
+export function strokeWidth(baseWidth, toolName, avgPressure = DEFAULT_PRESSURE) {
+  baseWidth = normalizeInkSize(baseWidth)
   const tool = INK_TOOLS[toolName] ?? INK_TOOLS.pen
   const pressureFactor = pressureOrDefault(avgPressure) / DEFAULT_PRESSURE
   return round2(baseWidth * tool.widthMultiplier * pressureFactor)
+}
+
+export function normalizeInkSize(value) {
+  const n = Number(value)
+  if (!Number.isFinite(n)) return INK_SIZE_DEFAULT
+  return Math.min(INK_SIZE_MAX, Math.max(INK_SIZE_MIN, n))
+}
+
+export function eraserRadius(baseWidth) {
+  return normalizeInkSize(baseWidth) * ERASER_RADIUS_MULTIPLIER
+}
+
+// Diameter (page units) of the mark a tool leaves at normal pressure: what
+// the size slider's preview dot and "Npx" label show.
+export function toolTipDiameter(baseWidth, toolName) {
+  if (toolName === "eraser") return round2(eraserRadius(baseWidth) * 2)
+  return strokeWidth(baseWidth, toolName)
 }
 
 // True eraser: splits/removes the portions of existing strokes that pass

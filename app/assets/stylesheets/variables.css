@@ -20,6 +20,9 @@
   --color-border: var(--color-ink);
   --color-link: #1a5fb4;
   --hover-tint: rgb(0 0 0 / 0.1);
+  /* For `color-scheme` on native controls (e.g. range inputs), whose
+     track/thumb colors otherwise ignore this app's own theme toggle. */
+  --native-color-scheme: light;
 
   --border-width: 1px;
   --radius: 10px;
@@ -33,6 +36,7 @@
     --color-border: var(--color-paper);
     --color-link: #8cc4ff;
     --hover-tint: rgb(255 255 255 / 0.12);
+    --native-color-scheme: dark;
   }
 }
 
@@ -43,4 +47,5 @@
   --color-border: var(--color-paper);
   --color-link: #8cc4ff;
   --hover-tint: rgb(255 255 255 / 0.12);
+  --native-color-scheme: dark;
 }

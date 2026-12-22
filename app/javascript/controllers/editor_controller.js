@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { newPanel } from "kapow/panel_shapes"
 import { generatePreset, GUTTER } from "kapow/panel_layouts"
 import { boundingBox, translatePoints } from "kapow/panel_geometry"
-import { INK_COLORS } from "kapow/ink"
+import { INK_COLORS, INK_TOOLS, INK_SIZE_DEFAULT, normalizeInkSize, toolTipDiameter } from "kapow/ink"
 import { defaultText } from "kapow/text"
 import { exportFilename, exportPdfFilename } from "kapow/export"
 import { buildPdfBytes } from "kapow/pdf"
@@ -63,7 +63,8 @@ const ADD_PANEL_OFFSET_CYCLE = 5
 export default class extends Controller {
   static targets = [
     "tab", "tray", "emptyHint", "page",
-    "drawTool", "drawColor", "drawSize",
+    "drawTool", "drawColor",
+    "sizeWrap", "sizePopover", "sizeSlider", "sizeDot", "sizeLabel",
     "drawLayerTab", "drawLayerPanel",
     "photoFileInput", "cameraFileInput", "photoInsert", "photoFit",
     "photoScale", "photoRotate", "photoFlip", "photoCover",
@@ -81,7 +82,7 @@ export default class extends Controller {
     mode: String,
     drawTool: { type: String, default: "pen" },
     drawColor: { type: String, default: INK_COLORS[0] },
-    drawSize: { type: String, default: "m" },
+    drawSize: { type: Number, default: INK_SIZE_DEFAULT },
     drawLayer: { type: String, default: "ink" },
     photoSubTab: { type: String, default: "fit" },
     zoom: { type: Number, default: 1 },
@@ -102,6 +103,10 @@ export default class extends Controller {
     this.updateDrawColorUI()
     this.updateDrawSizeUI()
     this.updateDrawLayerUI()
+    this.sizeDragging = false
+    this.boundCloseSizePopoverOnOutsideTap = this.closeSizePopoverOnOutsideTap.bind(this)
+    this.boundEndSizeDrag = this.endSizeDrag.bind(this)
+    document.addEventListener("pointerdown", this.boundCloseSizePopoverOnOutsideTap)
     this.updatePhotoSubTabUI()
     this.syncPhotoControls()
     this.syncTextLayerButton()
@@ -127,6 +132,9 @@ export default class extends Controller {
   }
 
   disconnect() {
+    document.removeEventListener("pointerdown", this.boundCloseSizePopoverOnOutsideTap)
+    window.removeEventListener("pointerup", this.boundEndSizeDrag)
+    window.removeEventListener("pointercancel", this.boundEndSizeDrag)
     this.editorCanvasElement?.removeEventListener("wheel", this.boundHandleWheelZoom)
     this.editorCanvasElement?.removeEventListener("touchstart", this.boundHandleTouchStart)
     this.editorCanvasElement?.removeEventListener("touchmove", this.boundHandleTouchMove)
@@ -135,6 +143,7 @@ export default class extends Controller {
   switchMode(event) {
     const mode = event.currentTarget.dataset.mode
     this.modeValue = mode
+    this.closeSizePopovers()
 
     this.tabTargets.forEach((tab) => {
       tab.classList.toggle("mode-tab--active", tab.dataset.mode === mode)
@@ -163,7 +172,7 @@ export default class extends Controller {
     this.syncTextLayerButton()
   }
 
-  // Draw tray's tool/color/size buttons — panel_controller.js reads these
+  // Draw tray's tool/color/size controls — panel_controller.js reads these
   // straight off this element's own data attributes (see its
   // currentDrawTool/currentDrawColor/currentDrawSize getters) rather than
   // through an event, the same pattern currentMode already uses, since the
@@ -172,16 +181,91 @@ export default class extends Controller {
   selectDrawTool(event) {
     this.drawToolValue = event.currentTarget.dataset.tool
     this.updateDrawToolUI()
+
+    // Touch has no hover, so a tap on a sized tool opens its slider instead;
+    // a tap anywhere outside closes it (see closeSizePopoverOnOutsideTap).
+    if (event.pointerType === "touch") {
+      const wrap = event.currentTarget.closest(".ink-tool-wrap")
+      if (wrap) this.openSizePopover(wrap)
+    }
   }
 
   selectDrawColor(event) {
     this.drawColorValue = event.currentTarget.dataset.color
     this.updateDrawColorUI()
+    this.updateDrawSizeUI()
   }
 
-  selectDrawSize(event) {
-    this.drawSizeValue = event.currentTarget.dataset.size
+  updateDrawSize(event) {
+    this.drawSizeValue = normalizeInkSize(event.currentTarget.value)
     this.updateDrawSizeUI()
+  }
+
+  // Size slider popover above Pen/Marker/Eraser. Touch pointers are ignored
+  // here because a tap fires pointerenter and pointerleave back to back,
+  // which would flash it open and shut.
+  hoverSizeWrap(event) {
+    if (event.pointerType === "touch") return
+    this.openSizePopover(event.currentTarget)
+  }
+
+  leaveSizeWrap(event) {
+    if (event.pointerType === "touch" || this.sizeDragging) return
+    if (event.currentTarget.contains(document.activeElement) && document.activeElement.matches(":focus-visible")) return
+    this.closeSizePopover(event.currentTarget)
+  }
+
+  // Keyboard only: a mouse click also focuses the button in most browsers,
+  // and leaving it open on that focus would outlast the hover.
+  focusSizeWrap(event) {
+    if (event.target.matches(":focus-visible")) this.openSizePopover(event.currentTarget)
+  }
+
+  blurSizeWrap(event) {
+    const wrap = event.currentTarget
+    if (wrap.contains(event.relatedTarget) || this.sizeDragging || wrap.matches(":hover")) return
+    this.closeSizePopover(wrap)
+  }
+
+  // A mouse drag on the slider can stray outside the wrap before release;
+  // without this the popover would close mid-drag.
+  startSizeDrag() {
+    this.sizeDragging = true
+    window.addEventListener("pointerup", this.boundEndSizeDrag)
+    window.addEventListener("pointercancel", this.boundEndSizeDrag)
+  }
+
+  endSizeDrag(event) {
+    this.sizeDragging = false
+    window.removeEventListener("pointerup", this.boundEndSizeDrag)
+    window.removeEventListener("pointercancel", this.boundEndSizeDrag)
+    if (event.pointerType === "touch") return
+    this.sizeWrapTargets.forEach((wrap) => {
+      if (!wrap.matches(":hover")) this.closeSizePopover(wrap)
+    })
+  }
+
+  closeSizePopoverOnOutsideTap(event) {
+    this.sizeWrapTargets.forEach((wrap) => {
+      if (!wrap.contains(event.target)) this.closeSizePopover(wrap)
+    })
+  }
+
+  openSizePopover(wrap) {
+    this.sizeWrapTargets.forEach((other) => {
+      if (other !== wrap) this.closeSizePopover(other)
+    })
+    const popover = wrap.querySelector(".ink-size-popover")
+    if (popover) popover.hidden = false
+  }
+
+  closeSizePopover(wrap) {
+    const popover = wrap.querySelector(".ink-size-popover")
+    if (popover) popover.hidden = true
+  }
+
+  closeSizePopovers() {
+    this.sizeWrapTargets.forEach((wrap) => this.closeSizePopover(wrap))
   }
 
   updateDrawToolUI() {
@@ -197,8 +281,24 @@ export default class extends Controller {
   }
 
   updateDrawSizeUI() {
-    this.drawSizeTargets.forEach((button) => {
-      button.classList.toggle("ink-size--active", button.dataset.size === this.drawSizeValue)
+    const size = normalizeInkSize(this.drawSizeValue)
+    this.sizeSliderTargets.forEach((slider) => {
+      if (Number(slider.value) !== size) slider.value = size
+    })
+    this.sizeDotTargets.forEach((dot) => {
+      const tool = dot.dataset.tool
+      const diameter = toolTipDiameter(size, tool)
+      dot.style.width = `${diameter}px`
+      dot.style.height = `${diameter}px`
+      if (tool === "eraser") return
+      // Black ink would vanish against the dark theme's popover, so the
+      // preview shows it in the theme's text color instead (identical in
+      // light mode).
+      dot.style.backgroundColor = this.drawColorValue === INK_COLORS[0] ? "var(--color-text)" : this.drawColorValue
+      dot.style.opacity = INK_TOOLS[tool]?.opacity ?? 1
+    })
+    this.sizeLabelTargets.forEach((label) => {
+      label.textContent = `${toolTipDiameter(size, label.dataset.tool)}px`
     })
   }
 
